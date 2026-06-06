@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기도문 작성 지원시스템</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ─────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy:   #1a237e;
+  --navy2:  #283593;
+  --blue:   #3949ab;
+  --gold:   #c8972b;
+  --gold2:  #f0c040;
+  --bg:     #f0f2f8;
+  --card:   #ffffff;
+  --text:   #1c1c2e;
+  --muted:  #6b7280;
+  --border: #d1d5db;
+  --success:#2e7d32;
+  --radius: 12px;
+  --shadow: 0 2px 16px rgba(26,35,126,.12);
+}
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── Header ───────────────────────────────────── */
+header {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+  color: #fff;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 4px 20px rgba(26,35,126,.35);
+}
+header .logo { font-size: 28px; }
+header h1 {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+header .sub { font-size: 12px; color: rgba(255,255,255,.7); margin-top: 2px; }
+header .badge {
+  margin-left: auto;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.3);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  color: rgba(255,255,255,.9);
+}
+
+/* ── Tabs ─────────────────────────────────────── */
+.tab-bar {
+  display: flex;
+  background: var(--navy);
+  padding: 0 32px;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,.6);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 14px 24px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all .2s;
+  position: relative;
+}
+.tab-btn:hover { color: rgba(255,255,255,.9); }
+.tab-btn.active {
+  color: var(--gold2);
+  border-bottom-color: var(--gold2);
+}
+
+/* ── Main layout ──────────────────────────────── */
+main { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+
+/* ── Prayer panel ─────────────────────────────── */
+.prayer-panel { display: none; }
+.prayer-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+/* ── Card ─────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-header {
+  background: linear-gradient(90deg, var(--navy) 0%, var(--blue) 100%);
+  color: #fff;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.card-body { padding: 20px; }
+
+/* ── 6하 원칙 Form ───────────────────────────── */
+.principle-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field.wide { grid-column: 1; }
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.field .badge-5w {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 4px;
+  font-size: 10px;
+  padding: 1px 6px;
+  font-weight: 700;
+}
+.field input, .field textarea {
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  transition: border-color .2s, box-shadow .2s;
+  resize: none;
+}
+.field input:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(57,73,171,.15);
+}
+.field textarea { height: 72px; }
+.field .hint { font-size: 11px; color: var(--muted); }
+
+/* Where badge */
+.where-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #e8eaf6;
+  color: var(--navy);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1.5px solid #c5cae9;
+}
+
+/* ── Action buttons ───────────────────────────── */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  padding: 11px 20px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(26,35,126,.3);
+}
+.btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.export-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.btn-export {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  color: var(--navy);
+  font-size: 13px;
+}
+.btn-export:hover { background: #f0f2f8; }
+.btn-export:disabled { opacity: .4; cursor: not-allowed; }
+.btn-export.pdf   { border-color: #e53935; color: #c62828; }
+.btn-export.docx  { border-color: #1565c0; color: #1565c0; }
+.btn-export.hwpx  { border-color: #2e7d32; color: #2e7d32; }
+.btn-export.pdf:hover  { background: #fff5f5; }
+.btn-export.docx:hover { background: #e8f4fd; }
+.btn-export.hwpx:hover { background: #f1f8f1; }
+
+/* ── Preview ──────────────────────────────────── */
+.preview-area {
+  min-height: 520px;
+  max-height: 640px;
+  overflow-y: auto;
+}
+.preview-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 480px;
+  color: #bdbdbd;
+  gap: 12px;
+}
+.preview-empty .icon { font-size: 52px; }
+.prayer-doc { font-family: 'Noto Serif KR', serif; line-height: 1.9; }
+.prayer-doc .doc-title {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+.prayer-doc .doc-date {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.prayer-doc hr { border: none; border-top: 2px solid var(--navy); margin-bottom: 18px; }
+.section-block { margin-bottom: 22px; }
+.section-label {
+  display: inline-block;
+  background: var(--navy);
+  color: #fff;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+.section-text {
+  font-size: 13.5px;
+  color: #2c2c3e;
+  white-space: pre-wrap;
+}
+/* Streaming cursor */
+.streaming-cursor::after {
+  content: '▋';
+  animation: blink 0.8s infinite;
+  color: var(--blue);
+}
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ── Spinner ──────────────────────────────────── */
+.spinner {
+  display: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading .spinner { display: block; }
+.loading .btn-text { display: none; }
+
+/* ── Search panel ─────────────────────────────── */
+#search-panel { display: none; }
+#search-panel.active { display: block; }
+.search-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.search-input-row {
+  display: flex;
+  gap: 10px;
+  padding: 20px;
+}
+.search-input-row input {
+  flex: 1;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: inherit;
+  font-size: 15px;
+  transition: border-color .2s;
+}
+.search-input-row input:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+.btn-search {
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 28px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .2s;
+  white-space: nowrap;
+}
+.btn-search:hover { opacity: .9; }
+.btn-search:disabled { opacity: .5; cursor: not-allowed; }
+
+.results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 20px 20px; }
+.result-section h3 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Bible verse card */
+.verse-card {
+  background: linear-gradient(135deg, #e8eaf6 0%, #f3e5f5 100%);
+  border: 1px solid #c5cae9;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+  position: relative;
+}
+.verse-card::before {
+  content: '"';
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 48px;
+  color: rgba(57,73,171,.15);
+  font-family: Georgia, serif;
+  line-height: 1;
+}
+.verse-ref {
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 13px;
+  margin-bottom: 8px;
+  padding-left: 22px;
+}
+.verse-text {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 13.5px;
+  color: #2c2c3e;
+  line-height: 1.8;
+  font-style: italic;
+  padding-left: 22px;
+  margin-bottom: 8px;
+}
+.verse-relevance {
+  font-size: 11px;
+  color: var(--muted);
+  padding-left: 22px;
+  border-top: 1px solid rgba(57,73,171,.2);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+/* Reference card */
+.ref-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.ref-source {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 4px;
+  padding: 2px 8px;
+  margin-bottom: 8px;
+}
+.ref-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+.ref-desc {
+  font-size: 12.5px;
+  color: #555;
+  line-height: 1.7;
+}
+.ref-link { font-size: 11px; color: var(--blue); margin-top: 6px; }
+.ref-link a { color: inherit; text-decoration: none; }
+.ref-link a:hover { text-decoration: underline; }
+
+/* ── Status bar ───────────────────────────────── */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  background: #e8f5e9;
+  border-bottom: 1px solid #c8e6c9;
+  font-size: 11px;
+  color: #2e7d32;
+}
+.status-bar.warn { background: #fff8e1; border-color: #ffe082; color: #f57f17; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+/* ── Toast ────────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  background: #323248;
+  color: #fff;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 13px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.25);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all .3s;
+  z-index: 9999;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── Scrollbar ────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c5cae9; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <span class="logo">✝</span>
+  <div>
+    <h1>기도문 작성 지원시스템</h1>
+    <div class="sub">Prayer Writing Support System</div>
+  </div>
+  <span class="badge" id="api-badge">⏳ 연결 확인 중...</span>
+</header>
+
+<!-- Status -->
+<div id="status-bar" class="status-bar">
+  <span class="status-dot"></span>
+  <span id="status-msg">시스템 연결 확인 중...</span>
+</div>
+
+<!-- Tabs -->
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('prayer1')">✝ 1부예배</button>
+  <button class="tab-btn" onclick="switchTab('prayerNew')">🌱 새가족부</button>
+  <button class="tab-btn" onclick="switchTab('search')">🔍 검색어</button>
+</nav>
+
+<main>
+
+<!-- ═══ 1부예배 패널 ═════════════════════════════════════════════════════ -->
+<div id="panel-prayer1" class="prayer-panel active">
+  <!-- Left: Form -->
+  <div class="card">
+    <div class="card-header">📝 6하 원칙 입력 <span style="margin-left:auto;font-size:11px;opacity:.7">— 1부예배 대표기도</span></div>
+    <div class="card-body">
+      <div class="principle-grid">
+        <div class="field">
+          <label><span class="badge-5w">누가</span> 기도자 / 기도 대상</label>
+          <input id="p1-who" type="text" placeholder="예: 교회 성도 일동, 집사님 대표" />
+        </div>
+        <div class="field">
+          <label><span class="badge-5w">언제</span> 날짜 / 절기 / 계절</label>
+          <input id="p1-when" type="text" placeholder="예: 2025년 11월 첫 주일, 추수감사절" />
+        </div>
+        <div class="field">
+          <label><span class="badge-5w">어디서</span> 예배 장소</label>
+          <div class="where-badge">✝ 1부예배 (주일 예배)</div>
+        </div>
+        <div class="field">
+          <label><span class="badge-5w">무엇을</span> 주요 기도 제목</label>
+          <input id="p1-what" type="text" placeholder="예: 교회 부흥, 전도, 성도 치유" />
+        </div>
+        <div class="field wide">
+          <label><span class="badge-5w">왜</span> 기도 이유 / 배경 상황</label>
+          <input id="p1-why" type="text" placeholder="예: 연말을 맞아 한 해를 돌아보며, 전도 축제를 앞두고" />
+        </div>
+        <div class="field wide">
+          <label><span class="badge-5w">어떻게</span> 구체적인 기도 내용</label>
+          <textarea id="p1-how" placeholder="예: 성도들이 믿음으로 세상의 빛과 소금이 되고, 교회가 지역사회에 선한 영향력을 끼치기를..."></textarea>
+        </div>
+        <div class="field wide">
+          <label>📎 추가 사항 <span class="hint" style="font-weight:400">(선택)</span></label>
+          <textarea id="p1-extra" placeholder="예: 담임목사님 성함, 특별한 교회 행사, 기도해야 할 특정 성도 상황 등"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-gen1" onclick="generatePrayer('1부예배','p1')">
+          <div class="spinner"></div>
+          <span class="btn-text">✨ 기도문 생성</span>
+        </button>
+        <div style="font-size:11px;color:var(--muted);text-align:center;">Claude AI가 도입부 · 본문 · 맺음말 형식으로 작성합니다</div>
+        <div class="export-row">
+          <button class="btn btn-export pdf" id="exp1-pdf" onclick="exportFile('1부예배','p1','pdf')" disabled>📄 PDF</button>
+          <button class="btn btn-export docx" id="exp1-docx" onclick="exportFile('1부예배','p1','docx')" disabled>📝 DOCX</button>
+          <button class="btn btn-export hwpx" id="exp1-hwpx" onclick="exportFile('1부예배','p1','hwpx')" disabled>🇰🇷 HWPX</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Preview -->
+  <div class="card">
+    <div class="card-header">👁 미리보기 <span style="margin-left:auto;font-size:11px;opacity:.7">실시간 생성</span></div>
+    <div class="card-body preview-area" id="preview-p1">
+      <div class="preview-empty">
+        <div class="icon">🙏</div>
+        <div style="font-size:14px;font-weight:500">기도문이 여기에 표시됩니다</div>
+        <div style="font-size:12px">6하 원칙을 입력하고 '기도문 생성'을 누르세요</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══ 새가족부 패널 ═══════════════════════════════════════════════════ -->
+<div id="panel-prayerNew" class="prayer-panel">
+  <!-- Left: Form -->
+  <div class="card">
+    <div class="card-header">📝 6하 원칙 입력 <span style="margin-left:auto;font-size:11px;opacity:.7">— 새가족부 대표기도</span></div>
+    <div class="card-body">
+      <div class="principle-grid">
+        <div class="field">
+          <label><span class="badge-5w">누가</span> 기도자 / 기도 대상</label>
+          <input id="pN-who" type="text" placeholder="예: 새가족부 성도 일동" />
+        </div>
+        <div class="field">
+          <label><span class="badge-5w">언제</span> 날짜 / 절기 / 계절</label>
+          <input id="pN-when" type="text" placeholder="예: 2025년 봄, 부활절 주간" />
+        </div>
+        <div class="field">
+          <label><span class="badge-5w">어디서</span> 모임 장소</label>
+          <div class="where-badge">🌱 새가족부 (경건회)</div>
+        </div>
+        <div class="field">
+          <label><span class="badge-5w">무엇을</span> 주요 기도 제목</label>
+          <input id="pN-what" type="text" placeholder="예: 새가족 정착, 교회 적응, 신앙 성장" />
+        </div>
+        <div class="field wide">
+          <label><span class="badge-5w">왜</span> 기도 이유 / 배경 상황</label>
+          <input id="pN-why" type="text" placeholder="예: 새 식구들이 교회에 잘 정착하도록, 이번 달 새가족이 많이 등록하여" />
+        </div>
+        <div class="field wide">
+          <label><span class="badge-5w">어떻게</span> 구체적인 기도 내용</label>
+          <textarea id="pN-how" placeholder="예: 새가족들이 하나님의 가족으로 따뜻하게 환영받고, 말씀과 기도로 신앙의 뿌리를 내리길..."></textarea>
+        </div>
+        <div class="field wide">
+          <label>📎 추가 사항 <span class="hint" style="font-weight:400">(선택)</span></label>
+          <textarea id="pN-extra" placeholder="예: 이번 달 새가족 명단, 특별한 행사, 부원들의 구체적인 기도 제목 등"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-genN" onclick="generatePrayer('새가족부','pN')">
+          <div class="spinner"></div>
+          <span class="btn-text">✨ 기도문 생성</span>
+        </button>
+        <div style="font-size:11px;color:var(--muted);text-align:center;">Claude AI가 도입부 · 본문 · 맺음말 형식으로 작성합니다</div>
+        <div class="export-row">
+          <button class="btn btn-export pdf" id="expN-pdf" onclick="exportFile('새가족부','pN','pdf')" disabled>📄 PDF</button>
+          <button class="btn btn-export docx" id="expN-docx" onclick="exportFile('새가족부','pN','docx')" disabled>📝 DOCX</button>
+          <button class="btn btn-export hwpx" id="expN-hwpx" onclick="exportFile('새가족부','pN','hwpx')" disabled>🇰🇷 HWPX</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Preview -->
+  <div class="card">
+    <div class="card-header">👁 미리보기 <span style="margin-left:auto;font-size:11px;opacity:.7">실시간 생성</span></div>
+    <div class="card-body preview-area" id="preview-pN">
+      <div class="preview-empty">
+        <div class="icon">🙏</div>
+        <div style="font-size:14px;font-weight:500">기도문이 여기에 표시됩니다</div>
+        <div style="font-size:12px">6하 원칙을 입력하고 '기도문 생성'을 누르세요</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══ 검색어 패널 ══════════════════════════════════════════════════════ -->
+<div id="panel-search">
+  <div class="search-card">
+    <div class="card-header">🔍 키워드 검색 — 성경 구절 · 백과사전 · 신학 참고자료</div>
+    <div class="search-input-row">
+      <input id="search-input" type="text"
+        placeholder="검색할 키워드를 입력하세요 (예: 은혜, 회개, 부활, 전도, 용서...)"
+        onkeydown="if(event.key==='Enter') doSearch()" />
+      <button class="btn-search" id="btn-search" onclick="doSearch()">
+        <span id="search-btn-text">🔍 검색</span>
+        <span id="search-spinner" style="display:none">⏳</span>
+      </button>
+    </div>
+    <div id="search-results" style="display:none">
+      <div class="results-grid">
+        <!-- Bible verses -->
+        <div class="result-section">
+          <h3>📖 성경 구절 <span id="verse-count" style="font-weight:400;color:var(--muted)"></span></h3>
+          <div id="verse-list"></div>
+        </div>
+        <!-- References -->
+        <div class="result-section">
+          <h3>📚 참고자료 <span id="ref-count" style="font-weight:400;color:var(--muted)"></span></h3>
+          <div id="ref-list"></div>
+        </div>
+      </div>
+    </div>
+    <div id="search-empty" style="padding:40px;text-align:center;color:var(--muted)">
+      <div style="font-size:48px;margin-bottom:12px">📖</div>
+      <div style="font-size:14px;font-weight:500;margin-bottom:6px">키워드를 입력하고 검색하세요</div>
+      <div style="font-size:12px">성경 구절과 기독교 신학 참고자료를 제공합니다</div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────
+const prayerData = { p1: null, pN: null };
+
+// ─── Init ─────────────────────────────────────────────────────────────
+window.addEventListener('load', async () => {
+  try {
+    const r = await fetch('/api/status');
+    const s = await r.json();
+    const bar  = document.getElementById('status-bar');
+    const msg  = document.getElementById('status-msg');
+    const badge = document.getElementById('api-badge');
+    if (s.api_key) {
+      bar.className = 'status-bar';
+      msg.textContent = 'Claude API 연결됨' + (s.naver ? ' · 네이버 검색 API 연결됨' : ' · 네이버 검색 API 미연결 (Claude 지식 기반 검색)');
+      badge.textContent = '🟢 API 연결됨';
+    } else {
+      bar.className = 'status-bar warn';
+      msg.textContent = '⚠️ ANTHROPIC_API_KEY가 설정되지 않았습니다. .env 파일에 키를 설정하세요.';
+      badge.textContent = '🔴 API 미연결';
+    }
+  } catch(e) {
+    document.getElementById('status-msg').textContent = '서버 연결 확인 중...';
+  }
+});
+
+// ─── Tab switching ────────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['prayer1','prayerNew','search'][i] === id);
+  });
+  document.querySelectorAll('.prayer-panel').forEach(p => p.classList.remove('active'));
+  ['panel-prayer1','panel-prayerNew','panel-search'].forEach(pid => {
+    const el = document.getElementById(pid);
+    if (!el) return;
+    if (pid === `panel-${id}`) {
+      if (el.classList.contains('prayer-panel')) el.classList.add('active');
+      else el.style.display = 'block';
+    } else {
+      if (el.classList.contains('prayer-panel')) el.classList.remove('active');
+      else el.style.display = 'none';
+    }
+  });
+}
+// Initial state for search panel
+document.getElementById('panel-search').style.display = 'none';
+
+// ─── Render preview ───────────────────────────────────────────────────
+function renderPreview(prefix, sections, streaming = false) {
+  const el = document.getElementById(`preview-${prefix}`);
+  const tab = prefix === 'p1' ? '1부예배' : '새가족부';
+  const today = new Date().toLocaleDateString('ko-KR', {year:'numeric',month:'long',day:'numeric'});
+
+  let html = `<div class="prayer-doc">
+    <div class="doc-title">[${tab}] 대표기도</div>
+    <div class="doc-date">${today}</div>
+    <hr>`;
+
+  const secs = [['도입부', sections.intro], ['본문', sections.main], ['맺음말', sections.conclusion]];
+  for (const [name, text] of secs) {
+    if (!text && !streaming) continue;
+    html += `<div class="section-block">
+      <div class="section-label">${name}</div>
+      <div class="section-text${streaming && name === '맺음말' ? ' streaming-cursor' : ''}">${escHtml(text || '')}</div>
+    </div>`;
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── Parse streamed text into sections ───────────────────────────────
+function parseStreamedText(text) {
+  const introM = text.match(/\[도입부\]([\s\S]*?)(?=\[본문\]|$)/);
+  const mainM  = text.match(/\[본문\]([\s\S]*?)(?=\[맺음말\]|$)/);
+  const concM  = text.match(/\[맺음말\]([\s\S]*?)$/);
+  return {
+    intro:      (introM ? introM[1] : '').trim(),
+    main:       (mainM  ? mainM[1]  : '').trim(),
+    conclusion: (concM  ? concM[1]  : '').trim(),
+    full: text,
+  };
+}
+
+// ─── Generate prayer (streaming) ─────────────────────────────────────
+async function generatePrayer(tab, prefix) {
+  const btn = document.getElementById(`btn-gen${prefix === 'p1' ? '1' : 'N'}`);
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  // Disable export buttons
+  ['pdf','docx','hwpx'].forEach(f => {
+    const b = document.getElementById(`exp${prefix === 'p1' ? '1' : 'N'}-${f}`);
+    if (b) b.disabled = true;
+  });
+
+  const body = {
+    tab,
+    who:   document.getElementById(`${prefix}-who`).value,
+    when:  document.getElementById(`${prefix}-when`).value,
+    what:  document.getElementById(`${prefix}-what`).value,
+    why:   document.getElementById(`${prefix}-why`).value,
+    how:   document.getElementById(`${prefix}-how`).value,
+    extra: document.getElementById(`${prefix}-extra`).value,
+  };
+
+  let accumulated = '';
+
+  try {
+    const resp = await fetch('/api/generate/stream', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json();
+      showToast(`오류: ${err.detail}`);
+      return;
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const text = decoder.decode(value);
+      const lines = text.split('\n');
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          const data = line.slice(6);
+          if (data === '[DONE]') break;
+          accumulated += data.replace(/\\n/g, '\n');
+          const parsed = parseStreamedText(accumulated);
+          renderPreview(prefix, parsed, true);
+        }
+        if (line.startsWith('event: error')) {
+          showToast('생성 중 오류가 발생했습니다.');
+        }
+      }
+    }
+
+    // Final parse and save
+    const final = parseStreamedText(accumulated);
+    // Remove streaming cursor
+    renderPreview(prefix, final, false);
+    prayerData[prefix] = final;
+
+    // Enable export buttons
+    ['pdf','docx','hwpx'].forEach(f => {
+      const b = document.getElementById(`exp${prefix === 'p1' ? '1' : 'N'}-${f}`);
+      if (b) b.disabled = false;
+    });
+    showToast('기도문 생성 완료 ✓');
+
+  } catch(e) {
+    showToast(`오류: ${e.message}`);
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+// ─── Export file ──────────────────────────────────────────────────────
+async function exportFile(tab, prefix, fmt) {
+  const data = prayerData[prefix];
+  if (!data) { showToast('먼저 기도문을 생성하세요.'); return; }
+
+  const sfx = prefix === 'p1' ? '1' : 'N';
+  const btn = document.getElementById(`exp${sfx}-${fmt}`);
+  btn.disabled = true;
+  btn.textContent = '⏳...';
+
+  try {
+    const resp = await fetch('/api/export', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ content: data, format: fmt, tab }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json();
+      showToast(`내보내기 오류: ${err.detail}`);
+      return;
+    }
+    const blob = await resp.blob();
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url;
+    a.download = resp.headers.get('content-disposition')?.match(/filename="(.+)"/)?.[1] || `기도문.${fmt}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`${fmt.toUpperCase()} 파일 저장 완료 ✓`);
+  } catch(e) {
+    showToast(`오류: ${e.message}`);
+  } finally {
+    const labels = { pdf: '📄 PDF', docx: '📝 DOCX', hwpx: '🇰🇷 HWPX' };
+    btn.textContent = labels[fmt];
+    btn.disabled = false;
+  }
+}
+
+// ─── Search ───────────────────────────────────────────────────────────
+async function doSearch() {
+  const kw = document.getElementById('search-input').value.trim();
+  if (!kw) { showToast('키워드를 입력하세요.'); return; }
+
+  const btn    = document.getElementById('btn-search');
+  const btnTxt = document.getElementById('search-btn-text');
+  const spinner = document.getElementById('search-spinner');
+  btn.disabled = true;
+  btnTxt.style.display = 'none';
+  spinner.style.display = 'inline';
+
+  document.getElementById('search-empty').style.display = 'none';
+  document.getElementById('search-results').style.display = 'none';
+
+  try {
+    const resp = await fetch('/api/search', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ keyword: kw }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json();
+      showToast(`오류: ${err.detail}`);
+      document.getElementById('search-empty').style.display = 'block';
+      return;
+    }
+    const data = await resp.json();
+    renderSearchResults(data, kw);
+  } catch(e) {
+    showToast(`오류: ${e.message}`);
+    document.getElementById('search-empty').style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btnTxt.style.display = 'inline';
+    spinner.style.display = 'none';
+  }
+}
+
+function renderSearchResults(data, kw) {
+  const verses = data.bible_verses || [];
+  const refs   = data.references   || [];
+
+  document.getElementById('verse-count').textContent = `(${verses.length}건)`;
+  document.getElementById('ref-count').textContent   = `(${refs.length}건)`;
+
+  // Verses
+  const vl = document.getElementById('verse-list');
+  if (verses.length === 0) {
+    vl.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px">관련 구절을 찾지 못했습니다.</div>';
+  } else {
+    vl.innerHTML = verses.map(v => `
+      <div class="verse-card">
+        <div class="verse-ref">📖 ${escHtml(v.reference || '')}</div>
+        <div class="verse-text">${escHtml(v.text || '')}</div>
+        <div class="verse-relevance">💡 ${escHtml(v.relevance || '')}</div>
+      </div>`).join('');
+  }
+
+  // References
+  const rl = document.getElementById('ref-list');
+  if (refs.length === 0) {
+    rl.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px">참고자료를 찾지 못했습니다.</div>';
+  } else {
+    rl.innerHTML = refs.map(r => `
+      <div class="ref-card">
+        <div class="ref-source">${escHtml(r.source || '참고자료')}</div>
+        <div class="ref-title">${escHtml(r.title || '')}</div>
+        <div class="ref-desc">${escHtml(r.description || '')}</div>
+        ${r.link ? `<div class="ref-link">🔗 <a href="${r.link}" target="_blank" rel="noopener">${r.link}</a></div>` : ''}
+      </div>`).join('');
+  }
+
+  document.getElementById('search-results').style.display = 'block';
+}
+
+// ─── Toast ────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# 환경변수 파일 (API 키 포함 — 절대 커밋 금지)
+.env
+*.env
+
+# 빌드 산출물
+dist/
+dist_old/
+build/
+*.spec.bak
+
+# 내보내기 파일
+exports/
+
+# 로그
+startup.log
+*.log
+
+# Python 캐시
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# PyInstaller 임시 파일
+*.manifest
+*.pkg
+
+# IDE
+.vscode/
+.idea/
+
+# Windows 시스템
+Thumbs.db
+Desktop.ini

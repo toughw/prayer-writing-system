@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "Bash(pip install *)",
+      "Bash(ls \"C:\\\\Users\\\\tough\\\\AppData\\\\Roaming\\\\Claude\\\\local-agent-mode-sessions\\\\skills-plugin\\\\7b796626-565c-4ede-ba02-9858dc8e2397\\\\d5aff375-81a9-43f5-b06c-fc2a4a1ed5c3\\\\skills\\\\hwpx\\\\scripts\")",
+      "Bash(python -m uvicorn app:app --host 0.0.0.0 --port 8000)",
+      "Bash(curl -s http://localhost:8000/api/status)",
+      "Bash(mkdir -p \"C:\\\\code\\\\기도문 작성 지원시스템\\\\.claude\")",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(netstat -ano)",
+      "Bash(cat ~/.claude/session-env 2>/dev/null | head -5 || echo \"not found\")",
+      "Bash(python create_icon.py)",
+      "Bash(timeout 5 \"기도문작성시스템.exe\")",
+      "Bash(python -m PyInstaller 기도문작성시스템.spec --noconfirm --clean)",
+      "PowerShell(head -20)",
+      "PowerShell(Get-ChildItem \"C:\\\\code\\\\기도문 작성 지원시스템\\\\build\\\\\" -Recurse | Where-Object { $_.Extension -eq \".exe\" } | Select-Object FullName, Length)",
+      "Read(//c/Temp/**)",
+      "Bash(python -c \"print\\(open\\('C:/Temp/exe_out.txt','rb'\\).read\\(\\).decode\\('utf-8','replace'\\)\\)\")",
+      "Bash(dir \"C:\\\\code\\\\기도문 작성 지원시스템\\\\dist\\\\기도문작성시스템\" /b)",
+      "Skill(update-config)",
+      "Skill(update-config:*)"
+    ]
+  }
+}
